@@ -1,0 +1,14 @@
+name: App Deploy
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'terraform/08-hub-and-spoke/app/**'
+
+jobs:
+  deploy-placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Placeholder
+        run: echo "App deployment is handled by Terraform (VM Custom Data)."

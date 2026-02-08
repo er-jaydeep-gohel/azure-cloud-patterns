@@ -1,0 +1,63 @@
+name: App Deploy
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'terraform/13-active-passive-dr/app/**'
+
+defaults:
+  run:
+    working-directory: terraform/13-active-passive-dr/app
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  # Note: In a real scenario, you'd output these names from Terraform to GitHub Secrets or a config file
+  # For this template, we assume they follow the naming convention or are set as secrets
+  WEBAPP_PRIMARY_NAME: ${{ secrets.WEBAPP_PRIMARY_NAME }}
+  WEBAPP_SECONDARY_NAME: ${{ secrets.WEBAPP_SECONDARY_NAME }}
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt --target=.
+
+      - name: Zip Artifact
+        run: zip -r app.zip .
+
+      - name: Login to Azure
+        uses: azure/login@v1
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to Primary Region
+        uses: azure/webapps-deploy@v2
+        with:
+          app-name: ${{ env.WEBAPP_PRIMARY_NAME }}
+          package: app.zip
+
+      - name: Deploy to Secondary Region
+        uses: azure/webapps-deploy@v2
+        with:
+          app-name: ${{ env.WEBAPP_SECONDARY_NAME }}
+          package: app.zip

@@ -1,0 +1,3 @@
+azure-identity
+azure-mgmt-policyinsights
+azure-mgmt-resource

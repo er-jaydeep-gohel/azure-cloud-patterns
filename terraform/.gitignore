@@ -1,0 +1,10 @@
+# Terraform
+.terraform
+*.tfstate
+*.tfstate.*
+
+# VSCode
+.vscode
+
+# Windows
+Thumbs.db

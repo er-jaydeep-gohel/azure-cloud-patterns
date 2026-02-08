@@ -1,0 +1,14 @@
+name: App Deploy
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'terraform/15-databases-private/app/**'
+
+jobs:
+  deploy-placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Placeholder
+        run: echo "This app is a script for testing DB connectivity from a VM, not a deployable service."
